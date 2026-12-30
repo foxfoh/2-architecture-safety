@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Архитектура сайта на GitHub Pages — HTML против Vite и защита данных (.json)</title>
+  <meta name="description" content="Практический новогодний гид: какие сайты идеальны для открытого GitHub Pages, когда выбирать один index.html вместо Vite, подводные камни localStorage и живая страховка через экспорт/импорт .json.">
+  <meta name="theme-color" content="#0b0e11" id="metaThemeColor">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23191f26'/%3E%3Cstop offset='100%25' stop-color='%230b0e11'/%3E%3C/linearGradient%3E%3ClinearGradient id='ag' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f8fafc'/%3E%3Cstop offset='50%25' stop-color='%23cbd5e1'/%3E%3Cstop offset='100%25' stop-color='%2394a3b8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23bg)' stroke='url(%23ag)' stroke-width='5'/%3E%3Crect x='54' y='20' width='20' height='12' rx='3' fill='url(%23ag)'/%3E%3Ccircle cx='64' cy='70' r='38' fill='%23ea580c' stroke='url(%23ag)' stroke-width='4'/%3E%3Cpath d='M30 62 Q 48 50 64 64 T 98 62' fill='none' stroke='%23ef4444' stroke-width='6'/%3E%3Cpath d='M31 78 Q 48 66 64 80 T 97 78' fill='none' stroke='%2310b981' stroke-width='6'/%3E%3Ccircle cx='50' cy='52' r='7' fill='%23ffffff' opacity='0.55'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      /* Dark Theme: Благородное Серебро + Рубиновый Красный + Изумрудный Зелёный + Мандариновый Оранжевый */
+      --bg: #0b0e11;
+      --aurora-orange: rgba(249, 115, 22, 0.25);
+      --aurora-red: rgba(225, 29, 72, 0.23);
+      --aurora-green: rgba(16, 185, 129, 0.23);
+      --aurora-silver: rgba(226, 232, 240, 0.14);
+      --surface: rgba(18, 22, 27, 0.87);
+      --surface-solid: #12161b;
+      --surface-elev: rgba(25, 31, 38, 0.95);
+      --surface-soft: rgba(226, 232, 240, 0.065);
+      --border: rgba(203, 213, 225, 0.18);
+      --border-silver: rgba(226, 232, 240, 0.44);
+      --silver-shine: rgba(255, 255, 255, 0.24);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+
+      /* Серебро */
+      --silver: #e2e8f0;
+      --silver-bright: #f8fafc;
+      --silver-fg: #0f172a;
+      --silver-soft: rgba(226, 232, 240, 0.15);
+      --silver-grad: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%);
+
+      /* Оранжевый (Мандарин) */
+      --orange: #f97316;
+      --orange-bright: #fb923c;
+      --orange-fg: #1c0a00;
+      --orange-soft: rgba(249, 115, 22, 0.19);
+
+      /* Красный (Рубин) */
+      --red: #ef4444;
+      --red-strong: #e11d48;
+      --red-bright: #fda4af;
+      --red-fg: #ffffff;
+      --red-soft: rgba(225, 29, 72, 0.19);
+
+      /* Зелёный (Изумруд) */
+      --green: #10b981;
+      --green-bright: #34d399;
+      --green-fg: #022419;
+      --green-soft: rgba(16, 185, 129, 0.19);
+
+      --tinsel-wire: #94a3b8;
+      --code-bg: #07090c;
+      --focus-ring: #e2e8f0;
+      --shadow: 0 18px 42px rgba(2, 6, 23, 0.56);
+      --r-lg: 20px;
+      --r-md: 14px;
+    }
+
+    html[data-theme="light"] {
+      /* Light Theme: Серебряный иней + Красный + Зелёный + Оранжевый */
+      --bg: #f2f4f7;
+      --aurora-orange: rgba(234, 88, 12, 0.14);
+      --aurora-red: rgba(225, 29, 72, 0.11);
+      --aurora-green: rgba(5, 150, 105, 0.12);
+      --aurora-silver: rgba(148, 163, 184, 0.18);
+      --surface: rgba(255, 255, 255, 0.93);
+      --surface-solid: #ffffff;
+      --surface-elev: rgba(255, 255, 255, 0.98);
+      --surface-soft: rgba(15, 23, 42, 0.048);
+      --border: rgba(100, 116, 139, 0.22);
+      --border-silver: rgba(100, 116, 139, 0.45);
+      --silver-shine: rgba(255, 255, 255, 0.95);
+      --text: #0f172a;
+      --muted: #334155;
+
+      --silver: #475569;
+      --silver-bright: #1e293b;
+      --silver-fg: #ffffff;
+      --silver-soft: rgba(100, 116, 139, 0.13);
+      --silver-grad: linear-gradient(135deg, #64748b 0%, #475569 55%, #334155 100%);
+
+      --orange: #c2410c;
+      --orange-bright: #c2410c;
+      --orange-fg: #ffffff;
+      --orange-soft: rgba(234, 88, 12, 0.12);
+
+      --red: #be123c;
+      --red-strong: #be123c;
+      --red-bright: #be123c;
+      --red-fg: #ffffff;
+      --red-soft: rgba(190, 18, 60, 0.11);
+
+      --green: #047857;
+      --green-bright: #047857;
+      --green-fg: #ffffff;
+      --green-soft: rgba(4, 120, 87, 0.12);
+
+      --tinsel-wire: #64748b;
+      --code-bg: #0c1015;
+      --focus-ring: #c2410c;
+      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 16px;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 12% 8%, var(--aurora-orange) 0%, transparent 52%),
+        radial-gradient(ellipse at 88% 12%, var(--aurora-red) 0%, transparent 48%),
+        radial-gradient(ellipse at 18% 92%, var(--aurora-green) 0%, transparent 52%),
+        radial-gradient(ellipse at 82% 86%, var(--aurora-silver) 0%, transparent 48%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.52;
+      overflow-x: hidden;
+    }
+
+    button, input, summary {
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Фоновый серебряный снегопад и звёздная пыль */
+    #silverSnowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 14px 16px 56px;
+    }
+
+    .svg-ic {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+
+    /* Шапка в серебряной оправе + подвесные ёлочные шары */
+    .topbar-wrap {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 15px;
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-silver);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--silver-shine);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(226, 232, 240, 0.22), rgba(225, 29, 72, 0.22), rgba(249, 115, 22, 0.24));
+      border: 1px solid var(--border-silver);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--silver-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .silver-subtitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--silver-soft);
+      border: 1px solid var(--border);
+      color: var(--silver-bright);
+      margin-top: 3px;
+    }
+
+    .tri-dots {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .tri-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-silver);
+      background: var(--silver-soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.79rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--orange-soft);
+      border-color: var(--orange-bright);
+    }
+
+    /* Подвесная серебряная гирлянда с ёлочными шарами (Серебро, Красный, Зелёный, Оранжевый) */
+    .bauble-stage {
+      margin: -2px 8px 0;
+      height: 48px;
+      position: relative;
+      z-index: 28;
+      user-select: none;
+    }
+
+    .bauble-svg {
+      width: 100%;
+      height: 48px;
+      overflow: visible;
+      display: block;
+    }
+
+    .tinsel-cord {
+      fill: none;
+      stroke: var(--tinsel-wire);
+      stroke-width: 2;
+      stroke-dasharray: 4 2;
+      stroke-linecap: round;
+    }
+
+    .tinsel-thread {
+      stroke: var(--tinsel-wire);
+      stroke-width: 1.4;
+    }
+
+    .bauble-item {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: 50% 0%;
+    }
+
+    .bauble-item.swinging {
+      animation: baubleSwing 0.9s ease-in-out;
+    }
+
+    @keyframes baubleSwing {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(13deg); }
+      55% { transform: rotate(-10deg); }
+      80% { transform: rotate(5deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .bauble-halo {
+      opacity: 0.62;
+      transition: opacity 0.25s ease;
+    }
+
+    .bauble-orb {
+      transition: opacity 0.25s ease;
+    }
+
+    .bauble-stage[data-mode="off"] .bauble-halo {
+      opacity: 0 !important;
+      animation: none !important;
+    }
+
+    .bauble-stage[data-mode="off"] .bauble-orb {
+      opacity: 0.42 !important;
+      animation: none !important;
+    }
+
+    .bauble-stage[data-mode="twinkle"] .bauble-item:nth-child(odd) .bauble-halo {
+      animation: silverPulse 2.5s ease-in-out infinite;
+    }
+
+    .bauble-stage[data-mode="twinkle"] .bauble-item:nth-child(even) .bauble-halo {
+      animation: silverPulse 2.5s ease-in-out 1.25s infinite;
+    }
+
+    .bauble-stage[data-mode="wave"] .bauble-item .bauble-halo,
+    .bauble-stage[data-mode="wave"] .bauble-item .bauble-orb {
+      animation: baubleWave 2.8s ease-in-out infinite;
+      animation-delay: calc(var(--i, 0) * 0.2s);
+    }
+
+    .bauble-stage[data-mode="silver"] .bauble-orb {
+      fill: url(#orbSilver) !important;
+    }
+
+    .bauble-stage[data-mode="silver"] .bauble-halo {
+      fill: url(#glowSilver) !important;
+      opacity: 0.72;
+    }
+
+    @keyframes silverPulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.28; }
+    }
+
+    @keyframes baubleWave {
+      0%, 100% { opacity: 0.34; }
+      45% { opacity: 1; }
+    }
+
+    /* Новогодняя серебряная панель атмосферы */
+    .festive-strip {
+      margin-top: 4px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--silver-shine);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .countdown-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.81rem;
+      font-weight: 700;
+    }
+
+    .countdown-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.79rem;
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: var(--silver-soft);
+      border: 1px solid var(--border-silver);
+      color: var(--silver-bright);
+    }
+
+    .strip-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .chip-btn.active-orange {
+      background: var(--orange-soft);
+      border-color: rgba(251, 146, 60, 0.5);
+      color: var(--orange-bright);
+    }
+
+    .chip-btn.active-green {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.48);
+      color: var(--green-bright);
+    }
+
+    .chip-btn.salute-red {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.48);
+      color: var(--red-bright);
+    }
+
+    .snow-label {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .snow-check {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .snow-check:focus-visible + .chip-btn {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Навигация по 4 вкладкам с серебряно-цветными акцентами */
+    .tabs-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      padding: 7px;
+      border-radius: 17px;
+      border: 1px solid var(--border-silver);
+      box-shadow: var(--shadow), inset 0 1px 0 var(--silver-shine);
+    }
+
+    @media (max-width: 660px) {
+      .tabs-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 9px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-soft);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.25), rgba(225, 29, 72, 0.16), rgba(226, 232, 240, 0.15));
+      border-color: var(--border-silver);
+      color: var(--silver-bright);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    /* Вкладки и карточки */
+    .tab-panel {
+      display: none;
+      margin-top: 15px;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 19px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow), inset 0 1px 0 var(--silver-shine);
+    }
+
+    .card.highlight {
+      border-color: var(--border-silver);
+      background: linear-gradient(150deg, var(--surface-elev), var(--surface));
+    }
+
+    /* Серебряно-красно-зелёно-оранжевая праздничная кайма сверху главных карточек */
+    .card.highlight::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        #e2e8f0 0%,
+        #ef4444 27%,
+        #10b981 55%,
+        #f97316 83%,
+        #f8fafc 100%
+      );
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      border: 1px solid rgba(251, 146, 60, 0.36);
+      color: var(--orange-bright);
+      margin-bottom: 9px;
+    }
+
+    .eyebrow.silver {
+      background: var(--silver-soft);
+      border-color: var(--border-silver);
+      color: var(--silver-bright);
+    }
+
+    .eyebrow.red {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--red-bright);
+    }
+
+    .eyebrow.green {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--green-bright);
+    }
+
+    .card-title {
+      font-size: 1.14rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .sub-text {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--orange-bright);
+    }
+
+    /* Тумблер F12 Inspector */
+    .switch-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border-silver);
+      margin-bottom: 12px;
+    }
+
+    .switch-btn {
+      min-height: 38px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.81rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .switch-btn.active {
+      background: var(--silver-grad);
+      color: #0f172a;
+    }
+
+    html[data-theme="light"] .switch-btn.active {
+      color: #ffffff;
+    }
+
+    .inspector-box {
+      padding: 15px;
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-silver);
+    }
+
+    /* Сетка типов проектов с чередованием Серебро / Красный / Зелёный / Оранжевый */
+    .archetype-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 11px;
+      margin-top: 10px;
+    }
+
+    .arch-item {
+      padding: 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .arch-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .arch-ic {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-silver);
+      background: var(--silver-soft);
+      color: var(--silver-bright);
+    }
+
+    .arch-item:nth-child(4n+1) .arch-ic {
+      background: var(--silver-soft);
+      border-color: var(--border-silver);
+      color: var(--silver-bright);
+    }
+    .arch-item:nth-child(4n+2) .arch-ic {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--red-bright);
+    }
+    .arch-item:nth-child(4n+3) .arch-ic {
+      background: var(--green-soft);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--green-bright);
+    }
+    .arch-item:nth-child(4n) .arch-ic {
+      background: var(--orange-soft);
+      border-color: rgba(251, 146, 60, 0.45);
+      color: var(--orange-bright);
+    }
+
+    .arch-title {
+      font-weight: 800;
+      font-size: 0.93rem;
+      margin: 0;
+    }
+
+    .arch-desc {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Сравнительная таблица */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--r-md);
+      border: 1px solid var(--border-silver);
+      margin-top: 10px;
+      background: var(--surface-soft);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      padding: 11px 13px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: rgba(249, 115, 22, 0.12);
+      font-weight: 800;
+      font-size: 0.81rem;
+      color: var(--silver-bright);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Выноски и ловушки */
+    .callout-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .callout {
+      padding: 12px 14px;
+      border-radius: var(--r-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange);
+      font-size: 0.88rem;
+    }
+
+    .callout.silver { border-left-color: var(--silver-bright); }
+    .callout.danger { border-left-color: var(--red-strong); background: var(--red-soft); }
+    .callout.ok     { border-left-color: var(--green); background: var(--green-soft); }
+
+    /* Блоки кода и промпта */
+    .code-box {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border-radius: 14px;
+      border: 1px solid rgba(203, 213, 225, 0.22);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 13px;
+      background: rgba(226, 232, 240, 0.07);
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .code-pre {
+      margin: 0;
+      padding: 13px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    /* Поля и кнопки */
+    .input-field {
+      width: 100%;
+      min-height: 44px;
+      border: 1px solid var(--border-silver);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .input-field:focus {
+      border-color: var(--orange-bright);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      border: 1px solid rgba(253, 186, 116, 0.42);
+      background: var(--orange);
+      color: var(--orange-fg);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.18s ease;
+    }
+
+    .btn-emerald {
+      min-height: 44px;
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      background: var(--green);
+      color: var(--green-fg);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.18s ease;
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      border: 1px solid var(--border-silver);
+      background: var(--silver-soft);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--silver-bright);
+    }
+
+    .btn-danger {
+      min-height: 44px;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: var(--red-soft);
+      color: var(--red-bright);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 10px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.18s ease;
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .note-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+    }
+
+    .note-pin {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .note-orb-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange-bright);
+      box-shadow: 0 0 8px var(--orange);
+      flex-shrink: 0;
+    }
+
+    .note-row:nth-child(3n+2) .note-orb-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .note-row:nth-child(3n) .note-orb-dot {
+      background: var(--green-bright);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--silver-grad);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.83rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 90;
+    }
+
+    html[data-theme="light"] .toast {
+      color: #ffffff;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Серебряный снегопад и праздничные искры -->
+  <canvas id="silverSnowCanvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <div class="topbar-wrap">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#e2e8f0"/>
+              <path d="M9 12l2 2 4-4" stroke="#34d399"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Архитектура сайта на GitHub Pages</h1>
+            <div class="silver-subtitle">
+              <span class="tri-dots" aria-hidden="true">
+                <i style="background:#e2e8f0;"></i>
+                <i style="background:#ef4444;"></i>
+                <i style="background:#10b981;"></i>
+                <i style="background:#f97316;"></i>
+              </span>
+              <span>HTML против Vite • Защита данных (.json)</span>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" id="themeToggleBtn" class="theme-btn" aria-label="Переключить тему оформления" aria-pressed="false">
+            <svg id="iconMoon" class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="iconSun" class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;display:none;">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span id="themeText">Серебро</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Серебряная мишура и подвесные стеклянные ёлочные шары (кликабельны!) -->
+      <div id="baubleStage" class="bauble-stage" data-mode="twinkle" aria-label="Новогодняя гирлянда из серебряных, красных, зелёных и оранжевых шаров">
+        <svg id="baubleSvg" class="bauble-svg" viewBox="0 0 780 50" preserveAspectRatio="none">
+          <defs>
+            <!-- Объёмные стеклянные градиенты шаров -->
+            <radialGradient id="orbSilver" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="48%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </radialGradient>
+            <radialGradient id="orbOrange" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#ffedd5"/>
+              <stop offset="42%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <radialGradient id="orbRed" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fecdd3"/>
+              <stop offset="42%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </radialGradient>
+            <radialGradient id="orbGreen" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#a7f3d0"/>
+              <stop offset="42%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </radialGradient>
+
+            <!-- Ореолы свечения -->
+            <radialGradient id="glowSilver" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowOrange" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fb923c" stop-opacity="0.94"/>
+              <stop offset="100%" stop-color="#ea580c" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowRed" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="glowGreen" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Серебряный шнур гирлянды -->
+          <path class="tinsel-cord" d="M 4 2 Q 98 16 195 3 Q 292 17 390 3 Q 488 17 585 3 Q 682 16 776 2"/>
+
+          <!-- 12 подвесных стеклянных ёлочных шаров на серебряных нитях -->
+          <g class="bauble-item" style="--i:0" data-bauble="0" transform="translate(38, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="12"/>
+            <circle class="bauble-halo" cx="0" cy="22" r="16" fill="url(#glowSilver)"/>
+            <rect x="-2.5" y="11" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="22" r="8" fill="url(#orbSilver)"/>
+            <circle cx="-2.6" cy="19.2" r="2" fill="rgba(255,255,255,0.75)"/>
+          </g>
+          <g class="bauble-item" style="--i:1" data-bauble="1" transform="translate(102, 8)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="16"/>
+            <circle class="bauble-halo" cx="0" cy="25" r="16" fill="url(#glowRed)"/>
+            <rect x="-2.5" y="15" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="25" r="7.6" fill="url(#orbRed)"/>
+            <circle cx="-2.4" cy="22.4" r="1.9" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:2" data-bauble="2" transform="translate(166, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="10"/>
+            <circle class="bauble-halo" cx="0" cy="20" r="16" fill="url(#glowGreen)"/>
+            <rect x="-2.5" y="9" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="20" r="8" fill="url(#orbGreen)"/>
+            <circle cx="-2.5" cy="17.2" r="2" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:3" data-bauble="3" transform="translate(230, 7)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="15"/>
+            <circle class="bauble-halo" cx="0" cy="24" r="16" fill="url(#glowOrange)"/>
+            <rect x="-2.5" y="14" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="24" r="7.6" fill="url(#orbOrange)"/>
+            <circle cx="-2.4" cy="21.4" r="1.9" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:4" data-bauble="4" transform="translate(294, 9)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="11"/>
+            <circle class="bauble-halo" cx="0" cy="21" r="16" fill="url(#glowSilver)"/>
+            <rect x="-2.5" y="10" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="21" r="7.8" fill="url(#orbSilver)"/>
+            <circle cx="-2.5" cy="18.3" r="2" fill="rgba(255,255,255,0.78)"/>
+          </g>
+          <g class="bauble-item" style="--i:5" data-bauble="5" transform="translate(358, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="17"/>
+            <circle class="bauble-halo" cx="0" cy="27" r="17" fill="url(#glowRed)"/>
+            <rect x="-2.5" y="16" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="27" r="8.2" fill="url(#orbRed)"/>
+            <circle cx="-2.6" cy="24.2" r="2" fill="rgba(255,255,255,0.72)"/>
+          </g>
+          <g class="bauble-item" style="--i:6" data-bauble="6" transform="translate(422, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="12"/>
+            <circle class="bauble-halo" cx="0" cy="22" r="17" fill="url(#glowGreen)"/>
+            <rect x="-2.5" y="11" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="22" r="8.2" fill="url(#orbGreen)"/>
+            <circle cx="-2.6" cy="19.2" r="2" fill="rgba(255,255,255,0.72)"/>
+          </g>
+          <g class="bauble-item" style="--i:7" data-bauble="7" transform="translate(486, 9)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="14"/>
+            <circle class="bauble-halo" cx="0" cy="24" r="16" fill="url(#glowOrange)"/>
+            <rect x="-2.5" y="13" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="24" r="7.8" fill="url(#orbOrange)"/>
+            <circle cx="-2.5" cy="21.3" r="1.9" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:8" data-bauble="8" transform="translate(550, 6)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="11"/>
+            <circle class="bauble-halo" cx="0" cy="21" r="16" fill="url(#glowSilver)"/>
+            <rect x="-2.5" y="10" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="21" r="7.8" fill="url(#orbSilver)"/>
+            <circle cx="-2.5" cy="18.3" r="2" fill="rgba(255,255,255,0.78)"/>
+          </g>
+          <g class="bauble-item" style="--i:9" data-bauble="9" transform="translate(614, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="16"/>
+            <circle class="bauble-halo" cx="0" cy="26" r="16" fill="url(#glowRed)"/>
+            <rect x="-2.5" y="15" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="26" r="8" fill="url(#orbRed)"/>
+            <circle cx="-2.6" cy="23.2" r="2" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:10" data-bauble="10" transform="translate(678, 8)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="11"/>
+            <circle class="bauble-halo" cx="0" cy="21" r="16" fill="url(#glowGreen)"/>
+            <rect x="-2.5" y="10" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="21" r="7.6" fill="url(#orbGreen)"/>
+            <circle cx="-2.4" cy="18.4" r="1.9" fill="rgba(255,255,255,0.7)"/>
+          </g>
+          <g class="bauble-item" style="--i:11" data-bauble="11" transform="translate(742, 5)">
+            <line class="tinsel-thread" x1="0" y1="0" x2="0" y2="14"/>
+            <circle class="bauble-halo" cx="0" cy="24" r="16" fill="url(#glowOrange)"/>
+            <rect x="-2.5" y="13" width="5" height="3.2" rx="0.8" fill="#e2e8f0"/>
+            <circle class="bauble-orb" cx="0" cy="24" r="8" fill="url(#orbOrange)"/>
+            <circle cx="-2.5" cy="21.2" r="2" fill="rgba(255,255,255,0.7)"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Серебряная панель атмосферы: таймер + режимы ёлочных шаров + снег + салют -->
+    <div class="festive-strip" aria-label="Новогодняя атмосфера">
+      <div class="countdown-wrap">
+        <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:17px;height:17px;color:var(--silver-bright);">
+          <circle cx="12" cy="13" r="8"/>
+          <path d="M12 9v4l2.5 1.5M9 3h6M12 3v2"/>
+        </svg>
+        <span id="nyCountdownLabel">До Нового года:</span>
+        <span id="nyCountdownTimer" class="countdown-badge">--д --:--:--</span>
+      </div>
+
+      <div class="strip-controls">
+        <button type="button" id="baubleModeBtn" class="chip-btn active-orange" title="Переключить свечение ёлочных шаров">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <circle cx="12" cy="14" r="7"/>
+            <path d="M10 4h4v3h-4z"/>
+          </svg>
+          <span id="baubleModeText">Шары: Мерцание</span>
+        </button>
+
+        <label class="snow-label" for="snowToggleInput">
+          <input type="checkbox" id="snowToggleInput" class="snow-check" data-ambient-motion checked>
+          <span id="snowChipVisual" class="chip-btn active-green">
+            <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+              <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/>
+            </svg>
+            <span>Снег</span>
+          </span>
+        </label>
+
+        <button type="button" id="silverSaluteBtn" class="chip-btn salute-red" title="Запустить серебряно-праздничный салют">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3zM5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+          </svg>
+          <span>Салют</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Навигация по 4 разделам -->
+    <nav class="tabs-nav" aria-label="Разделы гида">
+      <button type="button" class="tab-btn active" data-tab="tabSafe" aria-current="page">
+        <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>1. Спокойный сон</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabCompare">
+        <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span>2. HTML против Vite</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabPitfalls">
+        <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span>3. Ловушки памяти</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabJson">
+        <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span>4. Страховка .json</span>
+      </button>
+    </nav>
+
+    <!-- ВКЛАДКА 1: ПРАВИЛО СПОКОЙНОГО СНА -->
+    <section id="tabSafe" class="tab-panel active">
+      <div class="card highlight">
+        <span class="eyebrow silver">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+          </svg>
+          Публичный код и правило F12
+        </span>
+        <h2 class="card-title">Какие сайты идеальны для бесплатного GitHub Pages</h2>
+        <p class="sub-text">
+          Репозиторий на бесплатном тарифе открыт всему миру: любой зритель или бот за секунду нажмёт <strong>F12</strong> и увидит весь HTML и JavaScript. Поэтому мы не прячем туда платные ключи и не городим хрупкие формы с токенами.
+        </p>
+
+        <div class="switch-bar" role="group" aria-label="Режим просмотра кода страницы">
+          <button type="button" id="viewVisitorBtn" class="switch-btn active" aria-pressed="true">
+            <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span>Глазами посетителя</span>
+          </button>
+          <button type="button" id="viewF12Btn" class="switch-btn" aria-pressed="false">
+            <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;">
+              <polyline points="16 18 22 12 16 6"/>
+              <polyline points="8 6 2 12 8 18"/>
+            </svg>
+            <span>Что видно по F12</span>
+          </button>
+        </div>
+
+        <div id="visitorBox" class="inspector-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <strong style="font-size:0.96rem;">Авторское портфолио / мини-инструмент</strong>
+              <p style="margin:4px 0 0;font-size:0.84rem;color:var(--muted);">Никаких баз клиентов и форм с паролями — для связи стоит обычная прямая кнопка-ссылка на группу или соцсеть.</p>
+            </div>
+            <button type="button" id="visitorGroupExampleBtn" class="btn-emerald">Перейти в группу →</button>
+          </div>
+        </div>
+
+        <div id="f12Box" class="inspector-box" style="display:none;padding:0;border:none;background:transparent;">
+          <div class="code-box" style="margin-top:0;">
+            <div class="code-head">
+              <span>Исходный код страницы (открыт каждому в интернете)</span>
+            </div>
+            <pre class="code-pre">❌ ОПАСНО ХАРДКОДИТЬ В КОДЕ:
+const OPENAI_KEY = "sk-proj-...";     // боты уведут баланс за 2 минуты
+const BOT_TOKEN = "secret_718293..."; // спамеры смогут читать и слать от имени бота
+&lt;a href="mailto:my@mail.ru"&gt;          // попадёт в базы спам-рассылок
+
+✅ СПОКОЙНО И НАДЁЖНО:
+&lt;a href="https://ссылка-на-группу" target="_blank" rel="noopener"&gt;Написать в группу&lt;/a&gt;
+// Ноль секретов в коде, ноль серверов, ноль спама — ломаться просто нечему!</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow green">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          Надёжная архитектура
+        </span>
+        <h3 class="card-title" style="font-size:1.05rem;">Главный вывод из практики: проекты «сделал, запушил и спишь спокойно»</h3>
+        <p class="sub-text">Самые надёжные сайты на GitHub Pages — те, где вообще не хранятся критичные пользовательские данные:</p>
+        <div class="archetype-grid">
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <rect x="2" y="7" width="20" height="14" rx="2"/>
+                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Портфолио и визитки</h4>
+            </div>
+            <p class="arch-desc">Кейсы, примеры работ, прайс и прямая кнопка-ссылка на соцсеть или группу.</p>
+          </div>
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Интерактивные конспекты</h4>
+            </div>
+            <p class="arch-desc">Шпаргалки с вкладками, поиском, фильтрами и копированием кода в один клик.</p>
+          </div>
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                  <line x1="8" y1="6" x2="16" y2="6"/>
+                  <line x1="8" y1="10" x2="10" y2="10"/>
+                  <line x1="14" y1="10" x2="16" y2="10"/>
+                  <line x1="8" y1="14" x2="10" y2="14"/>
+                  <line x1="14" y1="14" x2="16" y2="14"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Калькуляторы и сметы</h4>
+            </div>
+            <p class="arch-desc">Ввёл цифры → мгновенно получил расчёт прямо на экране без базы данных.</p>
+          </div>
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <polyline points="16 3 21 3 21 8"/>
+                  <line x1="4" y1="20" x2="21" y2="3"/>
+                  <polyline points="21 16 21 21 16 21"/>
+                  <line x1="15" y1="15" x2="21" y2="21"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Браузерные конвертеры</h4>
+            </div>
+            <p class="arch-desc">Закинул файл → скрипт обработал его локально в памяти браузера → скачал готовый файл.</p>
+          </div>
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <rect x="2" y="6" width="20" height="12" rx="4"/>
+                  <line x1="6" y1="12" x2="10" y2="12"/>
+                  <line x1="8" y1="10" x2="8" y2="14"/>
+                  <circle cx="15" cy="11" r="1"/>
+                  <circle cx="18" cy="13" r="1"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Мини-игры и тренажёры</h4>
+            </div>
+            <p class="arch-desc">Квизы, таймеры фокуса, рандомайзеры и визуальные симуляторы.</p>
+          </div>
+          <div class="arch-item">
+            <div class="arch-head">
+              <span class="arch-ic" aria-hidden="true">
+                <svg class="svg-ic" viewBox="0 0 24 24" style="width:16px;height:16px;">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+              </span>
+              <h4 class="arch-title">Личные черновики и заметки</h4>
+            </div>
+            <p class="arch-desc">Быстрые записи, галочки чек-листов и тема оформления, которые сохраняются локально только в браузере у самого зрителя.</p>
+          </div>
+        </div>
+
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer;font-size:0.85rem;font-weight:700;color:var(--orange-bright);">Попробовать мини-демо локальной записи (остаётся в браузере, не попадает в GitHub)</summary>
+          <div style="margin-top:10px;padding:13px;border-radius:13px;background:var(--surface-soft);border:1px solid var(--border-silver);">
+            <label class="sr-only" for="byokInput">Локальная заметка для проверки</label>
+            <input type="text" id="byokInput" class="input-field" placeholder="Напиши любую заметку (например: Идея для портфолио) — останется только у тебя">
+            <div class="btn-row">
+              <button type="button" id="saveByokBtn" class="btn-primary">Сохранить локально</button>
+              <button type="button" id="clearByokBtn" class="btn-secondary">Удалить из браузера</button>
+            </div>
+            <p id="byokStatus" aria-live="polite" style="margin:9px 0 0;font-size:0.82rem;color:var(--green-bright);font-weight:700;"></p>
+          </div>
+        </details>
+      </div>
+
+    </section>
+
+    <!-- ВКЛАДКА 2: INDEX.HTML ПРОТИВ VITE -->
+    <section id="tabCompare" class="tab-panel">
+      <div class="card highlight">
+        <span class="eyebrow">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          Выбор инструмента
+        </span>
+        <h2 class="card-title">Один файл <code>index.html</code> против Vite — когда что брать</h2>
+        <p class="sub-text">Для большинства авторских сайтов, портфолио и утилит на 1–4 экрана самодостаточный HTML (или чистая статика с папками картинок и стилей без сборщика) экономит часы настройки и отладки.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Критерий</th>
+                <th>Один файл <code>index.html</code></th>
+                <th>Проект на Vite (React / Vue)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Запуск на компьютере</strong></td>
+                <td>Открывается двойным кликом мыши в любом браузере</td>
+                <td>Нужен Node.js, терминал и команда <code>npm run dev</code></td>
+              </tr>
+              <tr>
+                <td><strong>Папка проекта</strong></td>
+                <td>1 файл на 30–80 КБ (плюс папки медиа при необходимости)</td>
+                <td>Папка <code>node_modules</code> на сотни мегабайт и конфиги</td>
+              </tr>
+              <tr>
+                <td><strong>Публикация в эфире</strong></td>
+                <td>За 20 секунд через <strong>GitHub Desktop</strong> прямо из ветки <code>main</code></td>
+                <td>Требует сборки (<code>vite build</code>), GitHub Actions и <code>base: '/имя-репо/'</code></td>
+              </tr>
+              <tr>
+                <td><strong>Вайбкодинг с ИИ</strong></td>
+                <td>Нейросеть видит весь файл целиком и не путается в импортах</td>
+                <td>Легко рассинхронизировать 10+ файлов, версий пакетов и путей</td>
+              </tr>
+              <tr>
+                <td><strong>Идеально подходит</strong></td>
+                <td>Портфолио, визитки, конспекты, калькуляторы, мини-утилиты</td>
+                <td>Большие приложения на десятки экранов со сложными библиотеками UI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow red">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Бытовые грабли деплоя
+        </span>
+        <h3 class="card-title" style="font-size:1.05rem;">Две мелочи, о которые спотыкаются почти все</h3>
+        <div class="callout-list">
+          <div class="callout danger">
+            <strong>1. Строгий регистр букв на Linux-сервере GitHub:</strong> на Windows и macOS картинка <code>Card.png</code> откроется даже если в коде написано <code>card.png</code> (или файл назван <code>Index.html</code>). Сервер GitHub Pages работает на Linux: для него <code>Card.png ≠ card.png</code>, поэтому любое несовпадение заглавной буквы мгновенно даёт <strong>404</strong>. Называй все файлы только маленькими латинскими буквами!
+          </div>
+          <div class="callout silver">
+            <strong>2. Старый кэш в браузере после пуша:</strong> отправил изменения через GitHub Desktop, подождал 40–60 секунд сборки, обновляешь вкладку — а там старый текст. Принудительно сбрось кэш страницы сочетанием <strong><code>Ctrl + F5</code></strong> (или <strong><code>Cmd + Shift + R</code></strong> на Mac).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 3: ПОДВОДНЫЕ КАМНИ СОХРАНЕНИЯ ДАННЫХ -->
+    <section id="tabPitfalls" class="tab-panel">
+      <div class="card highlight">
+        <span class="eyebrow red">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Честно о сохранениях
+        </span>
+        <h2 class="card-title">Почему память браузера (<code>localStorage</code>) легко подводит</h2>
+        <p class="sub-text">
+          Как только в проекте появляется сохранение пользовательских записей, число багов и тестов вырастает в разы. Вот четыре причины, почему на это нельзя полагаться без бэкапа:
+        </p>
+
+        <div class="callout-list">
+          <div class="callout silver">
+            <strong>1. Заперта в одном браузере и на одном адресе (Origin):</strong> сохранил заметки на ПК — открыл ту же ссылку с телефона, а там пусто. Тестировал файл двойным кликом с рабочего стола (<code>file:///...</code>), а потом залил на <code>https://ник.github.io</code> — это две совершенно разные коробки памяти!
+          </div>
+          <div class="callout danger">
+            <strong>2. Легко стирается без возврата:</strong> очистка истории и данных сайтов, режим Инкогнито или автоочистка старых вкладок на телефоне (например, через 7 дней бездействия в Safari на iPhone без установки иконки на экран) удаляют записи навсегда.
+          </div>
+          <div class="callout danger">
+            <strong>3. Поломки после правок кода через ИИ (главная боль вайбкодинга!):</strong> попросил нейросеть добавить новую колонку или теги к карточкам — ИИ поменял структуру объекта в коде. Старые сохранения в <code>localStorage</code> перестают совпадать с новым форматом, и сайт либо затирает их, либо зависает с ошибкой чтения.
+          </div>
+          <div class="callout">
+            <strong>4. Тесный потолок ~5 МБ (<code>QuotaExceededError</code>):</strong> весь <code>localStorage</code> сайта ограничен примерно 5 МиБ. Стоит прикрепить к карточкам пару картинок, как лимит переполняется, и кнопка «Сохранить» внезапно перестаёт работать.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow silver">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          Живой симулятор
+        </span>
+        <h3 class="card-title" style="font-size:1.05rem;">Как правка через ИИ ломает старые сохранения</h3>
+        <p class="sub-text">Посмотри, что случается, когда у пользователя в браузере лежит старая запись <code>{"text": "Купить мандарины"}</code>, а ИИ в новой версии кода ждёт поле <code>item.meta.tags.join(", ")</code>:</p>
+        <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
+          <button type="button" id="simCrashBtn" class="btn-danger">Запустить наивный код без защиты</button>
+          <button type="button" id="simSafeBtn" class="btn-emerald">Запустить код с try/catch и миграцией</button>
+        </div>
+        <div class="code-box" style="margin-top:0;">
+          <div class="code-head"><span>Результат выполнения в браузере пользователя</span></div>
+          <pre id="simOutputPre" class="code-pre">Нажми одну из кнопок выше, чтобы увидеть разницу между падением страницы и безопасным чтением старых данных.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ВКЛАДКА 4: СПАСАТЕЛЬНЫЙ КРУГ — ЭКСПОРТ И ИМПОРТ JSON -->
+    <section id="tabJson" class="tab-panel">
+      <div class="card highlight">
+        <span class="eyebrow green">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/>
+            <line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/>
+            <line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/>
+            <line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/>
+          </svg>
+          Спасательный круг
+        </span>
+        <h2 class="card-title">Экспорт и Импорт <code>.json</code> — обязательная страховка с первого промпта</h2>
+        <p class="sub-text">
+          Если всё-таки делаешь трекер привычек, базу промптов или заметки с сохранением в браузере — сразу проси у ИИ две кнопки (<strong>«Скачать .json»</strong> и <strong>«Загрузить .json»</strong>) и защиту <code>try / catch</code>. Тогда пользователь в любой момент сохранит свои данные файлом на диск или перенесёт их с ПК на телефон.
+        </p>
+
+        <div class="code-box">
+          <div class="code-head">
+            <span>Готовый блок для вставки в любой промпт к ИИ</span>
+            <button type="button" id="copyPromptBtn" class="btn-primary" style="min-height:32px;padding:5px 12px;font-size:0.76rem;">Скопировать промпт</button>
+          </div>
+          <pre id="aiPromptText" class="code-pre">Для хранения данных используй localStorage с обязательной страховкой:
+1. Оберни все операции чтения/записи localStorage и JSON.parse в try / catch, чтобы сайт никогда не падал в белый экран при повреждённых или устаревших данных.
+2. Добавь номер версии схемы данных (schemaVersion: 1) и мягкую миграцию дефолтных полей при загрузке старых записей.
+3. Сделай на видном месте две кнопки: «Скачать бэкап (.json)» (выгрузка всех данных в файл с датой в имени) и «Загрузить из .json» (импорт файла с проверкой структуры и уведомлением). Если чтение старых данных из localStorage выдало ошибку — не затирай их молча, а предложи сначала скачать сырой бэкап в .json.</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="eyebrow">
+          <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Живое демо для эфира
+        </span>
+        <h3 class="card-title" style="font-size:1.05rem;">Проверь выгрузку и восстановление из <code>.json</code> прямо сейчас</h3>
+        <p class="sub-text">Добавь заметку, скачай бэкап файлом <code>.json</code>, нажми «Симулировать сбой», а затем верни всё обратно кнопкой импорта:</p>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="sr-only" for="demoNoteInput">Текст новой заметки для теста бэкапа</label>
+          <input type="text" id="demoNoteInput" class="input-field" placeholder="Новая запись (например: Идея новогоднего мини-проекта)" style="flex:1;min-width:210px;">
+          <button type="button" id="addDemoNoteBtn" class="btn-primary">+ Добавить</button>
+        </div>
+
+        <div id="demoNotesList" class="notes-list"></div>
+
+        <div class="btn-row" style="margin-top:14px;">
+          <button type="button" id="exportJsonBtn" class="btn-emerald">
+            <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Скачать бэкап (.json)</span>
+          </button>
+          <button type="button" id="importJsonBtn" class="btn-secondary">
+            <svg class="svg-ic" viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span>Загрузить из .json</span>
+          </button>
+          <label class="sr-only" for="importJsonFile">Выбрать JSON-файл бэкапа</label>
+          <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;">
+          <button type="button" id="wipeDemoBtn" class="btn-danger">Симулировать сбой (стереть память)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastEl" class="toast" role="status" aria-live="polite">Готово!</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SCHEMA_VERSION = 1;
+      var STORAGE_KEY = 'site2_demo_backup_v1';
+
+      function safeLoad(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          if (raw === null || raw === '') return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSave(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+          return true;
+        } catch (e) {
+          showToast('Ошибка записи в память (лимит 5 МБ или приватный режим)');
+          return false;
+        }
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove('show');
+        }, 2300);
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(okMsg || 'Скопировано!');
+          }).catch(function () { fallbackCopy(text, okMsg); });
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg || 'Скопировано!');
+        } catch (e) {
+          showToast('Не удалось скопировать');
+        }
+      }
+
+      // --- Серебряный звон ёлочных шаров (Web Audio API) ---
+      var audioCtx = null;
+      var SILVER_BELLS = [659.25, 783.99, 987.77, 1046.5, 1174.66, 1318.51];
+      function playSilverBell(idx) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var overtone = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          var freq = SILVER_BELLS[Math.abs(idx || 0) % SILVER_BELLS.length];
+          osc.type = 'sine';
+          overtone.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          overtone.frequency.setValueAtTime(freq * 2.5, now);
+          gain.gain.setValueAtTime(0.048, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+          osc.connect(gain);
+          overtone.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 0.46);
+          overtone.stop(now + 0.46);
+        } catch (e) {}
+      }
+
+      // --- Тема (Тёмное серебро / Серебряный иней) ---
+      var theme = safeLoad('site2_theme', 'dark');
+      function applyTheme() {
+        var isLight = theme === 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('iconMoon').style.display = isLight ? 'none' : 'block';
+        document.getElementById('iconSun').style.display = isLight ? 'block' : 'none';
+        document.getElementById('themeText').textContent = isLight ? 'Иней' : 'Серебро';
+        document.getElementById('themeToggleBtn').setAttribute('aria-pressed', isLight ? 'true' : 'false');
+        document.getElementById('metaThemeColor').setAttribute('content', isLight ? '#f2f4f7' : '#0b0e11');
+      }
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        safeSave('site2_theme', theme);
+        applyTheme();
+        showToast(theme === 'dark' ? 'Тема: Полуночное серебро' : 'Тема: Серебряный иней');
+      });
+
+      // --- Режимы ёлочных шаров ---
+      var BAUBLE_MODES = [
+        { id: 'twinkle', label: 'Шары: Мерцание' },
+        { id: 'wave', label: 'Шары: Перелив' },
+        { id: 'silver', label: 'Шары: Чистое серебро' },
+        { id: 'off', label: 'Шары: Тихо' }
+      ];
+      var baubleModeIdx = safeLoad('site2_bauble_mode', 0);
+      if (typeof baubleModeIdx !== 'number' || baubleModeIdx < 0 || baubleModeIdx >= BAUBLE_MODES.length) {
+        baubleModeIdx = 0;
+      }
+
+      var baubleStage = document.getElementById('baubleStage');
+      var baubleModeBtn = document.getElementById('baubleModeBtn');
+      var baubleModeText = document.getElementById('baubleModeText');
+
+      function applyBaubleMode() {
+        var m = BAUBLE_MODES[baubleModeIdx];
+        baubleStage.setAttribute('data-mode', m.id);
+        baubleModeText.textContent = m.label;
+        baubleModeBtn.classList.toggle('active-orange', m.id !== 'off');
+      }
+
+      baubleModeBtn.addEventListener('click', function () {
+        baubleModeIdx = (baubleModeIdx + 1) % BAUBLE_MODES.length;
+        safeSave('site2_bauble_mode', baubleModeIdx);
+        applyBaubleMode();
+        if (BAUBLE_MODES[baubleModeIdx].id !== 'off') {
+          playSilverBell(baubleModeIdx);
+        }
+      });
+
+      // Клик по ёлочному шару: покачивание, звон и звёздные искры
+      document.getElementById('baubleSvg').addEventListener('click', function (e) {
+        var item = e.target.closest('.bauble-item');
+        if (!item) return;
+        var idx = parseInt(item.getAttribute('data-bauble') || '0', 10);
+        playSilverBell(idx);
+        item.classList.remove('swinging');
+        void item.getBoundingClientRect();
+        item.classList.add('swinging');
+        setTimeout(function () { item.classList.remove('swinging'); }, 920);
+        var rect = item.getBoundingClientRect();
+        spawnStarBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.65, 20);
+      });
+
+      // --- Живой таймер до Нового года ---
+      function updateCountdown() {
+        var now = new Date();
+        var year = now.getFullYear();
+        var lbl = document.getElementById('nyCountdownLabel');
+        var timer = document.getElementById('nyCountdownTimer');
+
+        if (now.getMonth() === 0 && now.getDate() <= 7) {
+          lbl.textContent = 'С Новым ' + year + ' годом!';
+          timer.textContent = 'Праздник ✨';
+          return;
+        }
+
+        var target = new Date(year + 1, 0, 1, 0, 0, 0);
+        var diff = Math.max(0, target.getTime() - now.getTime());
+        var totalSec = Math.floor(diff / 1000);
+        var days = Math.floor(totalSec / 86400);
+        var hours = Math.floor((totalSec % 86400) / 3600);
+        var mins = Math.floor((totalSec % 3600) / 60);
+        var secs = totalSec % 60;
+        function pad(n) { return n < 10 ? '0' + n : '' + n; }
+        lbl.textContent = 'До ' + (year + 1) + ' года:';
+        timer.textContent = days + 'д ' + pad(hours) + ':' + pad(mins) + ':' + pad(secs);
+      }
+      setInterval(updateCountdown, 1000);
+      updateCountdown();
+
+      // --- Серебряный снегопад и салют в 4 цветах (Серебро + Красный + Зелёный + Оранжевый) ---
+      var snowCanvas = document.getElementById('silverSnowCanvas');
+      var snowCtx = snowCanvas.getContext('2d');
+      var reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+      var snowInput = document.getElementById('snowToggleInput');
+      var snowChipVisual = document.getElementById('snowChipVisual');
+      var savedSnow = safeLoad('site2_snow', true);
+      snowInput.checked = Boolean(savedSnow) && !reducedMotion.matches;
+
+      var flakes = [];
+      var stars = [];
+      var snowRaf = null;
+      var viewW = window.innerWidth || 375;
+      var viewH = window.innerHeight || 667;
+
+      function resizeCanvas() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth || 375;
+        viewH = window.innerHeight || 667;
+        snowCanvas.width = Math.floor(viewW * dpr);
+        snowCanvas.height = Math.floor(viewH * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function makeFlake(randomY) {
+        var roll = Math.random();
+        var layer = roll < 0.44 ? 0 : (roll < 0.82 ? 1 : 2);
+        var rad = layer === 0 ? (1.1 + Math.random() * 1.1) : (layer === 1 ? (2.0 + Math.random() * 1.4) : (3.6 + Math.random() * 2.0));
+        var vy = layer === 0 ? (0.35 + Math.random() * 0.35) : (layer === 1 ? (0.72 + Math.random() * 0.5) : (1.1 + Math.random() * 0.65));
+        return {
+          x: Math.random() * viewW,
+          y: randomY ? (Math.random() * viewH) : (-12 - Math.random() * 28),
+          r: rad,
+          vy: vy,
+          swayAmp: 0.32 + layer * 0.3,
+          swayFreq: 0.008 + Math.random() * 0.013,
+          phase: Math.random() * Math.PI * 2,
+          alpha: layer === 0 ? 0.35 : (layer === 1 ? 0.64 : 0.9),
+          layer: layer,
+          rot: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.02
+        };
+      }
+
+      function initFlakes() {
+        var count = Math.min(70, Math.max(36, Math.floor(viewW / 14)));
+        flakes = [];
+        for (var i = 0; i < count; i++) flakes.push(makeFlake(true));
+      }
+
+      // Серебро, Красный, Зелёный, Оранжевый
+      var SALUTE_PALETTE = ['#f8fafc', '#cbd5e1', '#ef4444', '#10b981', '#f97316', '#fb7185', '#34d399', '#fdba74'];
+      function spawnStarBurst(cx, cy, count) {
+        if (reducedMotion.matches) return;
+        var total = count || 36;
+        for (var i = 0; i < total; i++) {
+          var angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.35;
+          var speed = 1.7 + Math.random() * 4.6;
+          stars.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.3,
+            r: 2.4 + Math.random() * 3.0,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.12,
+            life: 1.0,
+            decay: 0.016 + Math.random() * 0.014,
+            diamond: i % 2 === 0,
+            color: SALUTE_PALETTE[i % SALUTE_PALETTE.length]
+          });
+        }
+        ensureLoop();
+      }
+
+      function drawSilverSparkStar(x, y, rad, rot, fillCol) {
+        snowCtx.save();
+        snowCtx.translate(x, y);
+        snowCtx.rotate(rot);
+        snowCtx.fillStyle = fillCol;
+        snowCtx.beginPath();
+        for (var p = 0; p < 8; p++) {
+          var r = p % 2 === 0 ? rad : rad * 0.34;
+          var a = (Math.PI / 4) * p;
+          if (p === 0) snowCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else snowCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        snowCtx.closePath();
+        snowCtx.fill();
+        snowCtx.restore();
+      }
+
+      function shouldAnimate() {
+        return (snowInput.checked || stars.length > 0) && !document.hidden && !reducedMotion.matches;
+      }
+
+      function tickAmbient() {
+        snowRaf = null;
+        snowCtx.clearRect(0, 0, viewW, viewH);
+
+        var isLight = theme === 'light';
+        var silverRgb = isLight ? '71, 85, 105' : '226, 232, 240';
+
+        if (snowInput.checked && !reducedMotion.matches) {
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.phase += f.swayFreq;
+            f.y += f.vy;
+            f.x += Math.sin(f.phase) * f.swayAmp;
+            f.rot += f.vRot;
+
+            if (f.y > viewH + 14) {
+              flakes[i] = makeFlake(false);
+              continue;
+            }
+            if (f.x > viewW + 12) f.x = -10;
+            else if (f.x < -12) f.x = viewW + 10;
+
+            var col = 'rgba(' + silverRgb + ',' + (isLight ? (f.alpha * 0.55) : f.alpha).toFixed(2) + ')';
+            if (f.layer === 2) {
+              drawSilverSparkStar(f.x, f.y, f.r * 1.25, f.rot, col);
+            } else {
+              snowCtx.fillStyle = col;
+              snowCtx.beginPath();
+              snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              snowCtx.fill();
+            }
+          }
+        }
+
+        for (var s = stars.length - 1; s >= 0; s--) {
+          var st = stars[s];
+          st.x += st.vx;
+          st.y += st.vy;
+          st.vy += 0.08;
+          st.rot += st.vRot;
+          st.life -= st.decay;
+          if (st.life <= 0) {
+            stars.splice(s, 1);
+            continue;
+          }
+          snowCtx.save();
+          snowCtx.globalAlpha = Math.max(0, st.life);
+          if (st.diamond) {
+            drawSilverSparkStar(st.x, st.y, st.r * 1.45, st.rot, st.color);
+          } else {
+            snowCtx.fillStyle = st.color;
+            snowCtx.beginPath();
+            snowCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            snowCtx.fill();
+          }
+          snowCtx.restore();
+        }
+
+        if (shouldAnimate()) {
+          snowRaf = window.requestAnimationFrame(tickAmbient);
+        }
+      }
+
+      function ensureLoop() {
+        snowChipVisual.classList.toggle('active-green', snowInput.checked);
+        if (shouldAnimate()) {
+          if (!snowRaf) snowRaf = window.requestAnimationFrame(tickAmbient);
+        } else {
+          if (snowRaf) {
+            window.cancelAnimationFrame(snowRaf);
+            snowRaf = null;
+          }
+          snowCtx.clearRect(0, 0, viewW, viewH);
+        }
+      }
+
+      snowInput.addEventListener('change', function () {
+        safeSave('site2_snow', snowInput.checked);
+        ensureLoop();
+        showToast(snowInput.checked ? 'Серебряный снег включён' : 'Снег на паузе');
+      });
+
+      document.getElementById('silverSaluteBtn').addEventListener('click', function (e) {
+        var rect = e.currentTarget.getBoundingClientRect();
+        playSilverBell(2);
+        setTimeout(function () { playSilverBell(5); }, 105);
+        spawnStarBurst(rect.left + rect.width / 2, rect.top + 8, 32);
+        spawnStarBurst(viewW * 0.28, viewH * 0.25, 28);
+        spawnStarBurst(viewW * 0.72, viewH * 0.22, 28);
+        showToast('С наступающим Новым годом! ✨');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      document.addEventListener('visibilitychange', ensureLoop);
+      if (reducedMotion.addEventListener) {
+        reducedMotion.addEventListener('change', function () {
+          if (reducedMotion.matches) snowInput.checked = false;
+          ensureLoop();
+        });
+      }
+
+      // --- Демо кнопки прямой связи ---
+      function explainContactPattern() {
+        showToast('Прямая ссылка на группу или соцсеть: 0 ключей в коде и 0 спам-ботов!');
+      }
+      document.getElementById('visitorGroupExampleBtn').addEventListener('click', explainContactPattern);
+
+      // --- Переключение 4 вкладок ---
+      var tabBtns = document.querySelectorAll('.tab-btn');
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-tab');
+          tabBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('active', active);
+            if (active) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+          });
+          document.querySelectorAll('.tab-panel').forEach(function (p) {
+            p.classList.toggle('active', p.id === target);
+          });
+        });
+      });
+
+      // --- Рентген F12 на Вкладке 1 ---
+      var visitorBtn = document.getElementById('viewVisitorBtn');
+      var f12Btn = document.getElementById('viewF12Btn');
+      visitorBtn.addEventListener('click', function () {
+        visitorBtn.classList.add('active');
+        visitorBtn.setAttribute('aria-pressed', 'true');
+        f12Btn.classList.remove('active');
+        f12Btn.setAttribute('aria-pressed', 'false');
+        document.getElementById('visitorBox').style.display = 'block';
+        document.getElementById('f12Box').style.display = 'none';
+      });
+      f12Btn.addEventListener('click', function () {
+        f12Btn.classList.add('active');
+        f12Btn.setAttribute('aria-pressed', 'true');
+        visitorBtn.classList.remove('active');
+        visitorBtn.setAttribute('aria-pressed', 'false');
+        document.getElementById('visitorBox').style.display = 'none';
+        document.getElementById('f12Box').style.display = 'block';
+      });
+
+      // --- Мини-демо локальной заметки ---
+      var byokInput = document.getElementById('byokInput');
+      var byokStatus = document.getElementById('byokStatus');
+      function renderByok() {
+        var saved = safeLoad('site2_local_note_demo', '');
+        if (saved) {
+          byokStatus.textContent = '✓ Заметка «' + saved + '» хранится только в localStorage этого браузера — в GitHub её нет.';
+        } else {
+          byokStatus.textContent = 'В браузере сейчас нет сохранённой заметки.';
+        }
+      }
+      document.getElementById('saveByokBtn').addEventListener('click', function () {
+        var val = byokInput.value.trim();
+        if (!val) {
+          showToast('Напиши любую заметку для теста');
+          byokInput.focus();
+          return;
+        }
+        safeSave('site2_local_note_demo', val);
+        byokInput.value = '';
+        renderByok();
+        showToast('Заметка сохранена только локально в твоём браузере!');
+      });
+      document.getElementById('clearByokBtn').addEventListener('click', function () {
+        try { window.localStorage.removeItem('site2_local_note_demo'); } catch (e) {}
+        renderByok();
+        showToast('Локальная заметка удалена');
+      });
+
+      // --- Симулятор поломки схемы на Вкладке 3 ---
+      var simPre = document.getElementById('simOutputPre');
+      document.getElementById('simCrashBtn').addEventListener('click', function () {
+        simPre.textContent =
+          '❌ Uncaught TypeError: Cannot read properties of undefined (reading "tags")\n' +
+          'Причина: в localStorage лежала старая заметка {"text": "Купить мандарины"},\n' +
+          'а обновлённый нейросетью код без проверки вызвал item.meta.tags.join(", ").\n' +
+          'Итог для пользователя: белый экран, список заметок не отрисовался!';
+      });
+      document.getElementById('simSafeBtn').addEventListener('click', function () {
+        simPre.textContent =
+          '✅ Старая запись успешно прочитана через try / catch и мягкую миграцию!\n' +
+          'Было в памяти: {"text": "Купить мандарины"}\n' +
+          'Преобразовано к schemaVersion 2: {"text": "Купить мандарины", "meta": {"tags": ["без тега"]}}\n' +
+          'Итог: ничего не потерялось, и кнопка «Скачать бэкап .json» всегда доступна.';
+      });
+
+      // --- Копирование готового промпта на Вкладке 4 ---
+      document.getElementById('copyPromptBtn').addEventListener('click', function () {
+        copyText(document.getElementById('aiPromptText').textContent, 'Блок для промпта скопирован!');
+      });
+
+      // --- Живая мини-демка Экспорта и Импорта .json на Вкладке 4 ---
+      var DEFAULT_NOTES = [
+        { id: 'n1', text: 'Портфолио в index.html — пушится через GitHub Desktop за 20 сек', createdAt: '2026-12-29' },
+        { id: 'n2', text: 'Любые важные данные страхуем кнопками Экспорт / Импорт .json', createdAt: '2026-12-29' }
+      ];
+
+      function normalizePayload(rawObj) {
+        var list = Array.isArray(rawObj) ? rawObj : (rawObj && Array.isArray(rawObj.items) ? rawObj.items : null);
+        if (!list) return null;
+        return list
+          .filter(function (x) { return x && typeof x.text === 'string' && x.text.trim() !== ''; })
+          .map(function (x, i) {
+            return {
+              id: String(x.id || ('imp_' + Date.now() + '_' + i)),
+              text: x.text.trim(),
+              createdAt: String(x.createdAt || new Date().toISOString().slice(0, 10))
+            };
+          });
+      }
+
+      var storedPayload = safeLoad(STORAGE_KEY, null);
+      var demoNotes = (storedPayload && normalizePayload(storedPayload)) || DEFAULT_NOTES.slice();
+
+      function persistNotes() {
+        safeSave(STORAGE_KEY, {
+          schemaVersion: SCHEMA_VERSION,
+          exportedFrom: 'github-pages-architecture-guide',
+          items: demoNotes
+        });
+      }
+
+      function renderDemoNotes() {
+        var listEl = document.getElementById('demoNotesList');
+        listEl.innerHTML = '';
+        if (demoNotes.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'callout danger';
+          empty.textContent = 'Память пуста! Теперь нажми «Загрузить из .json» и выбери скачанный бэкап, чтобы всё вернуть.';
+          listEl.appendChild(empty);
+          return;
+        }
+        demoNotes.forEach(function (note) {
+          var row = document.createElement('div');
+          row.className = 'note-row';
+
+          var left = document.createElement('div');
+          left.className = 'note-pin';
+          var dot = document.createElement('span');
+          dot.className = 'note-orb-dot';
+          dot.setAttribute('aria-hidden', 'true');
+          var span = document.createElement('span');
+          span.textContent = note.text;
+          left.appendChild(dot);
+          left.appendChild(span);
+
+          var delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-secondary';
+          delBtn.style.minHeight = '34px';
+          delBtn.style.padding = '5px 10px';
+          delBtn.style.fontSize = '0.76rem';
+          delBtn.textContent = '✕';
+          delBtn.setAttribute('aria-label', 'Удалить запись');
+          delBtn.addEventListener('click', function () {
+            demoNotes = demoNotes.filter(function (n) { return n.id !== note.id; });
+            persistNotes();
+            renderDemoNotes();
+          });
+
+          row.appendChild(left);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function addNewDemoNote() {
+        var inp = document.getElementById('demoNoteInput');
+        var val = inp.value.trim();
+        if (!val) {
+          showToast('Напиши текст заметки');
+          inp.focus();
+          return;
+        }
+        demoNotes.unshift({
+          id: 'n_' + Date.now(),
+          text: val,
+          createdAt: new Date().toISOString().slice(0, 10)
+        });
+        inp.value = '';
+        persistNotes();
+        renderDemoNotes();
+        showToast('Запись добавлена!');
+      }
+
+      document.getElementById('addDemoNoteBtn').addEventListener('click', addNewDemoNote);
+      document.getElementById('demoNoteInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addNewDemoNote();
+        }
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        try {
+          var payload = {
+            schemaVersion: SCHEMA_VERSION,
+            exportedAt: new Date().toISOString(),
+            items: demoNotes
+          };
+          var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          var dateTag = new Date().toISOString().slice(0, 10);
+          a.href = url;
+          a.download = 'github-pages-backup-' + dateTag + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Бэкап .json скачан на устройство!');
+        } catch (e) {
+          showToast('Не удалось сформировать файл');
+        }
+      });
+
+      var fileInput = document.getElementById('importJsonFile');
+      document.getElementById('importJsonBtn').addEventListener('click', function () {
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(String(ev.target.result || ''));
+            var restored = normalizePayload(parsed);
+            if (!restored) {
+              showToast('Неверный формат .json: не найден массив записей');
+              return;
+            }
+            demoNotes = restored;
+            persistNotes();
+            renderDemoNotes();
+            playSilverBell(4);
+            spawnStarBurst(viewW * 0.5, viewH * 0.35, 36);
+            showToast('Восстановлено записей из .json: ' + restored.length + ' ✨');
+          } catch (err) {
+            showToast('Ошибка чтения .json: файл повреждён');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('wipeDemoBtn').addEventListener('click', function () {
+        demoNotes = [];
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        renderDemoNotes();
+        showToast('Память очищена! Восстанови данные из скачанного .json');
+      });
+
+      // --- Инициализация ---
+      applyTheme();
+      applyBaubleMode();
+      resizeCanvas();
+      initFlakes();
+      ensureLoop();
+      renderByok();
+      renderDemoNotes();
+    })();
+  </script>
+</body>
+</html>
